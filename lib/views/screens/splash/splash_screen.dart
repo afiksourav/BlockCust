@@ -135,7 +135,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               child: AnimatedTextKit(
                                 animatedTexts: [
                                   ColorizeAnimatedText(
-                                    'BlockCust',
+                                    'BlockCust.....',
                                     speed: Duration(milliseconds: 300),
                                     textStyle: context.t.titleLarge!.copyWith(
                                       fontSize: 32.sp,
