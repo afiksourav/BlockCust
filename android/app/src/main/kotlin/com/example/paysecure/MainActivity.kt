@@ -1,4 +1,4 @@
-package com.example.BlockCust
+package com.blockcust.wallet
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterFragmentActivity
 

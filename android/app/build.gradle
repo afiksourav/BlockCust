@@ -1,3 +1,8 @@
+
+
+
+import java.util.Properties
+
 plugins {
     id "com.android.application"
     id "kotlin-android"
@@ -6,10 +11,21 @@ plugins {
 
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
+
 if (localPropertiesFile.exists()) {
     localPropertiesFile.withReader('UTF-8') { reader ->
         localProperties.load(reader)
     }
+}
+
+// Load release keystore properties
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(
+        new FileInputStream(keystorePropertiesFile)
+    )
 }
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
@@ -23,10 +39,8 @@ if (flutterVersionName == null) {
 }
 
 android {
-    defaultConfig {
-        multiDexEnabled true
-    }
-    namespace "com.example.BlockCust"
+    namespace "com.blockcust.wallet"
+
     compileSdkVersion 35
     ndkVersion flutter.ndkVersion
 
@@ -45,29 +59,62 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.example.BlockCust"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
+        multiDexEnabled true
+
+        // IMPORTANT:
+        // Choose your own unique applicationId before first Play Store release.
+        applicationId "com.blockcust.wallet"
+
         minSdkVersion 23
         targetSdkVersion 35
+
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
- 
+
+signingConfigs {
+    release {
+        def aliasValue = keystoreProperties.getProperty('keyAlias')
+        def keyPasswordValue = keystoreProperties.getProperty('keyPassword')
+        def storeFileValue = keystoreProperties.getProperty('storeFile')
+        def storePasswordValue = keystoreProperties.getProperty('storePassword')
+
+        if (aliasValue == null || keyPasswordValue == null ||
+            storeFileValue == null || storePasswordValue == null) {
+            throw new RuntimeException(
+                "Missing values in android/key.properties"
+            )
+        }
+
+        keyAlias = aliasValue
+        keyPassword = keyPasswordValue
+        storeFile = file(storeFileValue)
+        storePassword = storePasswordValue
+    }
+}
+
     buildTypes {
         debug {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+
+            proguardFiles(
+                getDefaultProguardFile('proguard-android.txt'),
+                'proguard-rules.pro'
+            )
         }
+
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.debug
+            // Sign release builds using your own upload keystore.
+            signingConfig signingConfigs.release
+
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+
+            proguardFiles(
+                getDefaultProguardFile('proguard-android.txt'),
+                'proguard-rules.pro'
+            )
         }
     }
 }
@@ -78,9 +125,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+
     implementation 'androidx.window:window:1.0.0'
     implementation 'androidx.window:window-java:1.0.0'
-    // Add the following block to force a specific version of error_prone_annotations
+
     configurations.all {
         resolutionStrategy {
             force 'com.google.errorprone:error_prone_annotations:2.3.1'
