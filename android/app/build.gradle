@@ -41,7 +41,7 @@ if (flutterVersionName == null) {
 android {
     namespace "com.blockcust.wallet"
 
-    compileSdkVersion 35
+    compileSdkVersion 36
     ndkVersion flutter.ndkVersion
 
     compileOptions {
@@ -66,7 +66,7 @@ android {
         applicationId "com.blockcust.wallet"
 
         minSdkVersion 23
-        targetSdkVersion 35
+        targetSdkVersion 36
 
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
