@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         VSpace(100.h),
                         CustomTextField(
-                          hintext: storedLanguage['Username or Email'] ?? "Username or Email",
+                          hintext: storedLanguage['Username'] ?? "Username",
                           isPrefixIcon: true,
                           prefixIcon: 'person',
                           controller: controller.userNameEditingController,

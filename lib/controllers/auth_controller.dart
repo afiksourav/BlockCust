@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:paysecure/data/repositories/auth_repo.dart';
 import 'package:paysecure/data/source/errors/check_api_status.dart';
 import 'package:paysecure/utils/services/helpers.dart';
 import 'package:paysecure/utils/services/localstorage/hive.dart';
+import 'package:paysecure/utils/app_constants.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import '../routes/routes_name.dart';
@@ -33,12 +35,47 @@ class AuthController extends GetxController {
   Future login() async {
     isLoading = true;
     update();
-    http.Response response = await AuthRepo.login(
-      data: {"username": userNameVal, "password": singInPassVal, "type": 'user'},
-    );
-    isLoading = false;
-    update();
-    var data = jsonDecode(response.body);
+    final loginData = {"username": userNameVal, "password": singInPassVal, "type": 'user'};
+
+    if (kDebugMode) {
+      debugPrint('[LOGIN] POST ${AppConstants.baseUrl}${AppConstants.loginUrl}');
+      debugPrint(
+        '[LOGIN] username=${jsonEncode(userNameVal)} '
+        '(length: ${userNameVal.length})',
+      );
+      debugPrint(
+        '[LOGIN] password=<redacted> (length: ${singInPassVal.length}, '
+        'leading/trailing whitespace: '
+        '${singInPassVal != singInPassVal.trim()})',
+      );
+      debugPrint('[LOGIN] type=user');
+    }
+
+    late final http.Response response;
+    try {
+      response = await AuthRepo.login(data: loginData);
+    } finally {
+      isLoading = false;
+      update();
+    }
+
+    if (kDebugMode) {
+      debugPrint('[LOGIN] HTTP status: ${response.statusCode}');
+    }
+
+    final data = jsonDecode(response.body);
+    if (kDebugMode) {
+      if (data is Map) {
+        final safeResponse = Map<String, dynamic>.from(data)..removeWhere(
+          (key, _) =>
+              const {'token', 'access_token', 'refresh_token', 'password'}.contains(key.toString().toLowerCase()),
+        );
+        debugPrint('[LOGIN] Response: ${jsonEncode(safeResponse)}');
+      } else {
+        debugPrint('[LOGIN] Response JSON type: ${data.runtimeType}');
+      }
+    }
+
     if (response.statusCode == 200) {
       if (data['status'] == 'success') {
         ApiStatus.checkStatus(data['status'], data['message']);
